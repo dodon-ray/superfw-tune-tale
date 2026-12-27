@@ -1,0 +1,12 @@
+*.o
+!player/mp3app/app_crt0.o
+!player/src/crc.o
+!player/src/supercard_io.o
+*.elf
+*.gba
+player/mp3app/app.bin
+player/mp3app/app_v*.bin
+player/mp3app/reader_rom.bin
+__pycache__/
+*.pyc
+.DS_Store

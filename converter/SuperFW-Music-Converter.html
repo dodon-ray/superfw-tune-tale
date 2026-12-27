@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SuperFW Music 转码工具 v1.2 ♪</title>
+<style>
+  :root{--pink:#ff7eb6;--purple:#a78bfa;--ink:#4a2b4d;--dim:#9a6b9e;--card:rgba(255,255,255,.84);--line:#f3c6e3;--ok:#2fbf8f;--warn:#f0a13a;--bad:#ef5d7a;--sans:"MiSans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--mono:"Cascadia Code",Consolas,monospace}
+  *{box-sizing:border-box}
+  html{margin:0;min-height:100%;background:linear-gradient(160deg,#fff0f7,#f3e8ff 48%,#e3e0ff)}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--sans)}
+  body{background:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 82% 12%,#ffe3f2 50%,transparent 51%),radial-gradient(3px 3px at 68% 30%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 28% 64%,#ffd6ec 50%,transparent 51%),radial-gradient(2px 2px at 92% 58%,#fff 50%,transparent 51%),radial-gradient(900px 500px at 85% -10%,rgba(255,158,205,.55),transparent 70%),radial-gradient(800px 520px at -10% 110%,rgba(167,139,250,.5),transparent 70%),linear-gradient(160deg,#fff0f7,#f3e8ff 48%,#e3e0ff);background-attachment:fixed}
+  .floaties{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .floaties span{position:absolute;color:rgba(255,126,182,.5);animation:floaty 7s ease-in-out infinite}
+  .floaties span:nth-child(1){left:4%;top:12%;font-size:26px}.floaties span:nth-child(2){left:90%;top:20%;font-size:22px;color:rgba(167,139,250,.55);animation-delay:-2s}
+  .floaties span:nth-child(3){left:8%;top:78%;font-size:20px;animation-delay:-4s}.floaties span:nth-child(4){left:94%;top:72%;font-size:28px;animation-delay:-1s}
+  .floaties span:nth-child(5){left:48%;top:4%;font-size:18px;color:rgba(255,179,217,.85);animation-delay:-3s}.floaties span:nth-child(6){left:70%;top:90%;font-size:20px;color:rgba(167,139,250,.5);animation-delay:-5s}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(8deg)}}
+  .wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:24px 20px 42px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .mascot{width:76px;height:76px;flex:0 0 auto;filter:drop-shadow(0 6px 14px rgba(255,126,182,.45))}
+  .brand h1{margin:0;font-size:27px;background:linear-gradient(90deg,#ff5da2,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+  .brand p{margin:5px 0 0;color:var(--dim);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .chip{font:11px var(--mono);background:var(--card);border:1.5px solid var(--line);color:var(--dim);padding:6px 11px;border-radius:999px}.chip b{color:#e7549b}
+  .hero{margin-top:20px;border:2.5px dashed #f0a8d0;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,240,248,.78));padding:28px 26px;display:flex;align-items:center;gap:24px;cursor:pointer;transition:.18s;box-shadow:0 10px 30px rgba(214,120,190,.18)}
+  .hero:hover{border-color:var(--pink);transform:translateY(-2px)}
+  .hero.drag{border-color:#ff5da2;background:linear-gradient(180deg,#fff,#ffe3f2);box-shadow:0 0 0 6px rgba(255,126,182,.18),0 14px 36px rgba(255,93,162,.3)}
+  .cd{width:104px;height:104px;flex:0 0 auto;border-radius:50%;position:relative;background:conic-gradient(from 20deg,#ffd6ec,#c4b5fd,#a5f3fc,#ffd6ec,#fbcfe8,#c4b5fd,#ffd6ec);box-shadow:0 10px 24px rgba(167,139,250,.45),inset 0 0 0 6px rgba(255,255,255,.55);animation:spin 9s linear infinite}
+  .cd::before{content:"";position:absolute;inset:26%;border-radius:50%;background:linear-gradient(145deg,#fff,#ffe3f2);box-shadow:inset 0 0 0 3px #f3c6e3}
+  .cd::after{content:"♪";position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#ff5da2}
+  .hero.drag .cd{animation-duration:1.6s}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero h2{margin:0;font-size:22px}.hero h2 .heart{color:#ff5da2}
+  .hero p{margin:8px 0 0;color:var(--dim);font-size:13.5px;line-height:1.75}.hero p b{color:#e7549b}
+  .hero .actions{margin-left:auto;display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+  .btn{border:1.5px solid #f0a8d0;background:#fff;color:var(--ink);padding:11px 20px;border-radius:999px;font:600 13.5px var(--sans);cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--pink);background:#fff5fa;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(90deg,#ff7eb6,#a78bfa);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(255,126,182,.45)}
+  .btn.ghost-danger{border-color:#f5b8c8;color:#e0507a}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;margin-top:18px;align-items:start}
+  .panel{border:1.5px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(214,120,190,.14)}
+  .panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1.5px dashed var(--line);background:linear-gradient(90deg,rgba(255,227,242,.75),rgba(237,233,255,.75))}
+  .panelhead h3{margin:0;font-size:15px}.panelhead .meta{color:var(--dim);font-size:12px;text-align:right}
+  .queue{min-height:290px;max-height:500px;overflow:auto}
+  .empty{padding:44px 20px;text-align:center;color:var(--dim);font-size:13.5px;line-height:1.9}
+  .empty .big{font-size:34px;display:block;margin-bottom:6px}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px dashed #f6d7ea}.row:last-child{border-bottom:0}
+  .kind{width:48px;height:48px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;font-size:20px;background:linear-gradient(145deg,#ffe3f2,#ede9ff);border:1.5px solid var(--line)}
+  .thumb{width:48px;height:48px;flex:0 0 auto;object-fit:cover;border-radius:12px;border:1.5px solid var(--line);background:#2b1830;image-rendering:pixelated}
+  .row .info{min-width:0;flex:1}
+  .row .name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .sub{font-size:11.5px;color:var(--dim);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tag{font:10.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:#b06ba8;background:#fff}
+  .tag.ok{color:var(--ok);border-color:#a7e8d2}.tag.warn{color:var(--warn);border-color:#f6d9ae}.tag.bad{color:var(--bad);border-color:#f5b8c8}.tag.src{color:#7c5cd6;border-color:#d6c9fb}
+  .row .del{border:0;background:transparent;color:#d79ac4;font-size:19px;cursor:pointer;padding:4px 7px;border-radius:8px}
+  .row .del:hover{color:var(--bad);background:#ffeef4}
+  .side .panel+.panel{margin-top:14px}
+  .set{padding:16px 18px;display:grid;gap:14px}
+  .set label{display:grid;gap:6px;font-size:12.5px;color:var(--dim)}.set label b{font-size:13px;color:var(--ink)}
+  select{width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font:12.5px var(--sans);outline:none}
+  select:focus{border-color:var(--pink)}
+  .check{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--dim);line-height:1.55}
+  .check input{accent-color:#ff5da2;margin:2px 0 0;width:16px;height:16px;flex:0 0 auto}
+  .hint{font-size:11.5px;color:#b98bb4;line-height:1.65}
+  .spec{font:11.5px/1.85 var(--mono);color:#a06ba0;padding:12px 18px;border-top:1.5px dashed var(--line);background:rgba(255,240,248,.65)}.spec b{color:#e7549b}
+  .actionbar{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px 18px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 8px 24px rgba(214,120,190,.14)}
+  .actionbar .grow{flex:1;min-width:0}
+  .bar{height:12px;border-radius:99px;background:#ffe3f2;border:1px solid var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff7eb6,#a78bfa,#7dd3fc);transition:width .15s}
+  .status{font-size:12.5px;color:var(--dim);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .result{display:none;margin-top:16px;border:1.5px solid #a7e8d2;background:linear-gradient(180deg,rgba(236,253,245,.94),rgba(255,255,255,.88));border-radius:22px;padding:20px}
+  .result.show{display:block}.result h3{margin:0 0 6px;font-size:17px;color:#1d9e74}
+  .result p{margin:0;color:#4c6b5f;font-size:13.5px;line-height:1.8}
+  .result .files{margin-top:10px;max-height:160px;overflow:auto;font:11.5px/1.75 var(--mono);color:#5f8577;border-top:1px dashed #a7e8d2;padding-top:9px;white-space:pre-wrap;word-break:break-all}
+  footer{margin-top:26px;color:#b98bb4;font-size:11.5px;line-height:1.85;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:#fff;border:1.5px solid #f0a8d0;color:var(--ink);padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 12px 30px rgba(214,120,190,.35);opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.bad{border-color:#f5b8c8;color:#c93a5e}
+  @media (max-width:880px){.grid{grid-template-columns:1fr}.chips{display:none}.hero{flex-wrap:wrap;padding:22px 20px}.hero .actions{margin-left:0;flex-direction:row;flex-wrap:wrap}.cd{width:78px;height:78px}.brand h1{font-size:21px;white-space:normal}.mascot{width:58px;height:58px}.actionbar{flex-wrap:wrap}.actionbar .grow{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="floaties" aria-hidden="true"><span>♪</span><span>✦</span><span>♡</span><span>♬</span><span>✿</span><span>★</span></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M28 34 L20 8 L46 20 Z" fill="#ffb3d9" stroke="#ff7eb6" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M92 34 L100 8 L74 20 Z" fill="#ffb3d9" stroke="#ff7eb6" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M30 30 L26 16 L40 23 Z" fill="#fff"/><path d="M90 30 L94 16 L80 23 Z" fill="#fff"/>
+        <circle cx="60" cy="62" r="38" fill="#ffe9f4"/>
+        <path d="M22 62 a38 38 0 0 1 76 0 l0 -6 a38 34 0 0 0 -76 0 Z" fill="#c4b5fd"/>
+        <path d="M22 58 q6 26 2 40 q14 -4 12 -22 Z" fill="#c4b5fd"/>
+        <path d="M98 58 q-6 26 -2 40 q-14 -4 -12 -22 Z" fill="#c4b5fd"/>
+        <path d="M18 52 a44 44 0 0 1 84 0" fill="none" stroke="#ff7eb6" stroke-width="7" stroke-linecap="round"/>
+        <rect x="10" y="48" width="16" height="26" rx="8" fill="#ff7eb6"/>
+        <rect x="94" y="48" width="16" height="26" rx="8" fill="#ff7eb6"/>
+        <circle cx="18" cy="61" r="4" fill="#fff"/><circle cx="102" cy="61" r="4" fill="#fff"/>
+        <ellipse cx="45" cy="66" rx="4.5" ry="6" fill="#4a2b4d"/><ellipse cx="75" cy="66" rx="4.5" ry="6" fill="#4a2b4d"/>
+        <circle cx="46.5" cy="63.5" r="1.6" fill="#fff"/><circle cx="76.5" cy="63.5" r="1.6" fill="#fff"/>
+        <ellipse cx="36" cy="76" rx="6" ry="3.6" fill="#ffb3d9" opacity=".85"/><ellipse cx="84" cy="76" rx="6" ry="3.6" fill="#ffb3d9" opacity=".85"/>
+        <path d="M55 78 q5 5 10 0" fill="none" stroke="#e7549b" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M60 34 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5 -2.4 -4.5 2.4 .9 -5 -3.6 -3.5 5 -.7 Z" fill="#ffd166"/>
+      </svg>
+      <div>
+        <h1>SuperFW Music ♪</h1>
+        <p>转码小屋 v1.2 · 把歌曲和封面变成 GBA 播放器喜欢的样子 ♡</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><b>32768 Hz</b> 单声道</span><span class="chip"><b>8 / 16 bit</b> PCM</span>
+      <span class="chip"><b>120 × 120</b> BGR555 RAW</span><span class="chip"><b>LRC</b> 歌词透传</span>
+    </div>
+  </header>
+  <section class="hero" id="drop">
+    <div class="cd" aria-hidden="true"></div>
+    <div>
+      <h2>把歌曲、封面和歌词一起拖进来 <span class="heart">♡</span></h2>
+      <p>整批文件或整个文件夹都可以哦。歌曲自动配对同名封面和 <b>.lrc 歌词</b>，MP3 / FLAC 还能挖出<b>内嵌封面</b>；<b>MP3 / FLAC / WAV</b> 转成 <b>32768 Hz 单声道 WAV</b>，图片转成 <b>120×120 RAW</b>。</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="pick" type="button">♬ 选择文件</button>
+      <button class="btn" id="pickFolder" type="button">✿ 选择文件夹</button>
+    </div>
+    <input id="fileInput" type="file" multiple accept=".mp3,.flac,.wav,.ogg,.m4a,.aac,.aiff,.aif,.png,.jpg,.jpeg,.webp,.bmp,.lrc" hidden>
+    <input id="folderInput" type="file" multiple webkitdirectory directory hidden>
+  </section>
+  <div class="grid">
+    <section class="panel">
+      <div class="panelhead"><h3>♪ 待处理队列</h3><div class="meta" id="queueMeta">0 首歌曲 · 0 张封面 · 0 份歌词</div></div>
+      <div class="queue" id="queue"><div class="empty"><span class="big">🎧</span><b>队列还是空的呢</b>拖入文件后，这里会显示歌曲、封面预览、歌词和配对结果。</div></div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <div class="panelhead"><h3>✦ 转换设置</h3></div>
+        <div class="set">
+          <label><b>WAV 位深</b><select id="bitDepth"><option value="8" selected>8-bit（原机默认，体积小）</option><option value="16">16-bit（音质更好，体积翻倍）</option></select></label>
+          <label><b>封面处理</b><select id="fitMode"><option value="crop" selected>居中裁切铺满</option><option value="contain">完整显示，空白补黑边</option></select></label>
+          <label class="check"><input type="checkbox" id="rename83" checked><span><b>自动改成 8.3 文件名</b>（推荐开）<br><span class="hint">播放器只认 8.3 短名：开启后 WAV / RAW / LRC 同步改名且不重名，报告里列原名→新名，并生成 TITLES.TXT 歌名映射，播放器里仍显示中文原名。关掉则保留原名（可能在播放器里看不见）。</span></span></label>
+          <label class="check"><input type="checkbox" id="normalize" checked><span>自动归一化音量，避免 8-bit 削波<br><span class="hint">峰值压到约 -1 dBFS，再量化。</span></span></label>
+          <label class="check"><input type="checkbox" id="dither" checked><span>8-bit 抖动<br><span class="hint">减少低音量段的分层感和“沙沙”声。</span></span></label>
+          <div class="hint">设置会自动记住，下次打开还是你上次的样子 ♡</div>
+        </div>
+        <div class="spec">输出目录：<b>Music/</b><br>歌曲：<b>&lt;名&gt;.WAV</b> · 封面：<b>&lt;同名&gt;.RAW</b><br>歌词：<b>&lt;同名&gt;.LRC</b> · 全局封面：<b>COVER.RAW</b><br>格式：RIFF PCM · <b>32768 Hz</b> · Mono</div>
+      </section>
+      <section class="panel">
+        <div class="panelhead"><h3>♡ 配对规则</h3></div>
+        <div class="set"><div class="hint" style="line-height:1.95">
+          1. 图片 / 歌词与歌曲同名 → 自动配对输出同名 RAW / LRC。<br>
+          2. 没外置图时，自动用 MP3 / FLAC 的<b>内嵌封面</b>。<br>
+          3. 图片叫 <b>cover / folder / front</b> → 全局 <b>COVER.RAW</b>。<br>
+          4. 名字前带 <b>01 -</b> 这类序号也能配对。<br>
+          5. 队列里的封面小图是 120×120 量化后的真实预览哦。
+        </div></div>
+      </section>
+    </aside>
+  </div>
+  <div class="actionbar">
+    <div class="grow"><div class="bar"><i id="barFill"></i></div><div class="status" id="status">等待添加文件 ♪</div></div>
+    <button class="btn primary" id="convert" type="button" disabled>✦ 开始转码</button>
+    <button class="btn ghost-danger" id="cancel" type="button" hidden>取消</button>
+    <button class="btn" id="clear" type="button">清空</button>
+  </div>
+  <section class="result" id="result">
+    <h3>🎉 转换完成啦！</h3><p id="resultText"></p><div class="files" id="resultFiles"></div>
+    <p style="margin-top:12px"><button class="btn primary" id="downloadAgain" type="button">重新下载 ZIP</button></p>
+  </section>
+  <footer>
+    <div>SuperFW Music 转码小屋 v1.2 · <b>单文件离线版</b> · 不上传任何文件，全部在本机浏览器里完成。</div>
+    <div>输出规格：<b>32768 Hz / 单声道 / PCM / 120×120 BGR555 小端 RAW / LRC 透传</b></div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const drop = $("#drop"), fileInput = $("#fileInput"), folderInput = $("#folderInput");
+  const queueEl = $("#queue"), queueMeta = $("#queueMeta");
+  const convertBtn = $("#convert"), clearBtn = $("#clear"), cancelBtn = $("#cancel");
+  const barFill = $("#barFill"), statusEl = $("#status");
+  const resultEl = $("#result"), resultText = $("#resultText"), resultFiles = $("#resultFiles");
+  const toastEl = $("#toast");
+  const state = { audios: [], images: [], lyrics: [], running: false, cancelled: false,
+    lastBlob: null, lastName: "", nextId: 1, previews: new Map() };
+  const AUDIO_EXT = new Set(["mp3","flac","wav","ogg","m4a","aac","aiff","aif"]);
+  const IMAGE_EXT = new Set(["png","jpg","jpeg","webp","bmp"]);
+  const SAMPLE_RATE = 32768, COVER_W = 120, COVER_H = 120;
+
+  /* ---------- settings persistence ---------- */
+  const SETTING_IDS = ["bitDepth","fitMode","rename83","normalize","dither"];
+  function saveSettings() {
+    try {
+      const o = {};
+      for (const id of SETTING_IDS) { const el = $("#"+id); o[id] = el.type === "checkbox" ? el.checked : el.value; }
+      localStorage.setItem("superfw-converter-v11", JSON.stringify(o));
+    } catch (_) {}
+  }
+  function loadSettings() {
+    try {
+      const o = JSON.parse(localStorage.getItem("superfw-converter-v11") || "null");
+      if (!o) return;
+      for (const id of SETTING_IDS) {
+        if (!(id in o)) continue;
+        const el = $("#"+id);
+        if (el.type === "checkbox") el.checked = !!o[id]; else el.value = String(o[id]);
+      }
+    } catch (_) {}
+  }
+
+  /* ---------- helpers ---------- */
+  function extOf(name){ const m=/\.([^.]+)$/.exec(name||""); return m?m[1].toLowerCase():""; }
+  function baseOf(name){ return (name||"").replace(/\.[^.]+$/,""); }
+  function pairKey(name){ return baseOf(name).normalize("NFKC").toLowerCase().replace(/^\s*\d{1,3}\s*[-._ ]+\s*/,"").replace(/\s+/g," ").trim(); }
+  function isDefaultCover(name){ return /^(cover|folder|front|artwork|album|封面|专辑封面)$/i.test(pairKey(name)); }
+  function safeName(name){ return name.replace(/[\\/:*?"<>|]/g,"_").replace(/\s+$/g,"").trim()||"untitled"; }
+  function fmtBytes(n){ if(n<1024)return n+" B"; if(n<1048576)return (n/1024).toFixed(1)+" KB"; return (n/1048576).toFixed(1)+" MB"; }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function toast(msg,bad=false){ toastEl.textContent=msg; toastEl.classList.toggle("bad",bad); toastEl.classList.add("show");
+    clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove("show"),2800); }
+  function setStatus(s){ statusEl.textContent=s; }
+  function setProgress(p){ barFill.style.width=(Math.max(0,Math.min(1,p||0))*100).toFixed(1)+"%"; }
+
+  /* 8.3 short name: A-Z0-9_- only, <=8 chars, deduped with ~N */
+  function short83(base, used, fallbackSeed) {
+    let s = base.normalize("NFKD").replace(/[̀-ͯ]/g,"").toUpperCase()
+      .replace(/[^A-Z0-9_-]+/g,"_").replace(/^[-_]+|[-_]+$/g,"").replace(/_+/g,"_");
+    if (!/[A-Z0-9]/.test(s)) s = "SONG" + String(fallbackSeed||1).padStart(2,"0");
+    s = s.slice(0,8).replace(/[-_]+$/g,"");
+    if (!/[A-Z0-9]/.test(s)) s = "SONG01";
+    if (!used.has(s)) { used.add(s); return s; }
+    for (let i=1;i<100;i++){
+      const suf="~"+i, cand=s.slice(0,8-suf.length)+suf;
+      if(!used.has(cand)){ used.add(cand); return cand; }
+    }
+    const cand="SONG"+String(fallbackSeed||1).padStart(4,"0");
+    used.add(cand); return cand;
+  }
+  function uniqueName(base, used){
+    let n=safeName(base)||"untitled";
+    if(!used.has(n.toLowerCase())){used.add(n.toLowerCase());return n;}
+    let i=2; while(used.has((n+" ("+i+")").toLowerCase()))i++;
+    const r=n+" ("+i+")"; used.add(r.toLowerCase()); return r;
+  }
+
+  /* ---------- embedded cover extraction (MP3 ID3v2 APIC / FLAC PICTURE) ---------- */
+  function mimeExt(mime){ return /png/i.test(mime)?"png":/webp/i.test(mime)?"webp":/bmp/i.test(mime)?"bmp":"jpg"; }
+  async function extractEmbeddedCover(file, ext){
+    try{
+      const buf=new Uint8Array(await file.arrayBuffer());
+      if(ext==="mp3") return extractId3(buf);
+      if(ext==="flac") return extractFlac(buf);
+    }catch(_){}
+    return null;
+  }
+  function extractId3(b){
+    if(b.length<10||b[0]!==0x49||b[1]!==0x44||b[2]!==0x33)return null;
+    const ver=b[3], size=((b[6]&127)<<21)|((b[7]&127)<<14)|((b[8]&127)<<7)|(b[9]&127);
+    let p=10; const end=Math.min(b.length,10+size);
+    if(ver===2){
+      while(p+6<=end){
+        const id=String.fromCharCode(b[p],b[p+1],b[p+2]);
+        const sz=(b[p+3]<<16)|(b[p+4]<<8)|b[p+5];
+        if(!sz||p+6+sz>end)break;
+        if(id==="PIC"){
+          let q=p+6; const enc=b[q++]; const fmt=String.fromCharCode(b[q],b[q+1],b[q+2]); q+=3; q++; // pic type
+          q=skipDesc(b,q,end,enc);
+          if(q<0)return null;
+          const mime=/png/i.test(fmt)?"image/png":"image/jpeg";
+          return new Blob([b.slice(q,p+6+sz)],{type:mime});
+        }
+        p+=6+sz;
+      }
+      return null;
+    }
+    while(p+10<=end){
+      const id=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);
+      if(!/^[A-Z0-9]{4}$/.test(id))break;
+      let sz;
+      if(ver>=4) sz=((b[p+4]&127)<<21)|((b[p+5]&127)<<14)|((b[p+6]&127)<<7)|(b[p+7]&127);
+      else sz=(b[p+4]<<24)|(b[p+5]<<16)|(b[p+6]<<8)|b[p+7];
+      if(sz<0||p+10+sz>end)break;
+      if(id==="APIC"){
+        let q=p+10; const enc=b[q++];
+        let mime=""; while(q<end&&b[q])mime+=String.fromCharCode(b[q++]); q++; q++; // mime + pic type
+        q=skipDesc(b,q,end,enc);
+        if(q<0||q>=p+10+sz)return null;
+        return new Blob([b.slice(q,p+10+sz)],{type:mime||"image/jpeg"});
+      }
+      p+=10+sz;
+    }
+    return null;
+  }
+  function skipDesc(b,q,end,enc){
+    if(enc===1||enc===2){ while(q+1<end&&!(b[q]===0&&b[q+1]===0))q+=2; return q+2<=end?q+2:-1; }
+    while(q<end&&b[q])q++; return q<end?q+1:-1;
+  }
+  function extractFlac(b){
+    if(b.length<8||String.fromCharCode(b[0],b[1],b[2],b[3])!=="fLaC")return null;
+    let p=4;
+    while(p+4<=b.length){
+      const last=b[p]&0x80, type=b[p]&0x7f;
+      const len=(b[p+1]<<16)|(b[p+2]<<8)|b[p+3];
+      const start=p+4;
+      if(start+len>b.length)break;
+      if(type===6){
+        let q=start;
+        const u32=()=>{const v=(b[q]<<24)|(b[q+1]<<16)|(b[q+2]<<8)|b[q+3];q+=4;return v>>>0;};
+        u32(); const ml=u32(); let mime=""; for(let i=0;i<ml;i++)mime+=String.fromCharCode(b[q++]);
+        const dl=u32(); q+=dl; q+=16; const dl2=u32();
+        if(q+dl2<=start+len) return new Blob([b.slice(q,q+dl2)],{type:mime||"image/jpeg"});
+        return null;
+      }
+      p=start+len;
+      if(last)break;
+    }
+    return null;
+  }
+
+  /* ---------- files ---------- */
+  function addFiles(list){
+    if(!list||!list.length)return;
+    let added=0,ignored=0;
+    const seen=new Set();
+    for(const arr of [state.audios,state.images,state.lyrics])
+      for(const a of arr)seen.add(a.file.name+"|"+a.file.size+"|"+a.file.lastModified);
+    for(const file of list){
+      const ext=extOf(file.name), sig=file.name+"|"+file.size+"|"+file.lastModified;
+      if(seen.has(sig)){ignored++;continue;}
+      const kind=AUDIO_EXT.has(ext)?"audio":IMAGE_EXT.has(ext)?"image":ext==="lrc"?"lyric":"";
+      if(!kind){ignored++;continue;}
+      const item={id:state.nextId++,file,ext,kind,status:"pending",error:"",embedded:null,embeddedChecked:false};
+      if(kind==="audio")state.audios.push(item);
+      else if(kind==="image")state.images.push(item);
+      else state.lyrics.push(item);
+      seen.add(sig);added++;
+      if(kind==="audio"&&(ext==="mp3"||ext==="flac")){
+        extractEmbeddedCover(file,ext).then(blob=>{
+          item.embedded=blob;item.embeddedChecked=true;refreshQueue();
+        });
+      } else item.embeddedChecked=true;
+    }
+    refreshQueue();
+    if(added){setStatus(`已加入 ${added} 个文件，等待转码 ♪`);toast(`已加入 ${added} 个文件 ♡`);}
+    else if(ignored)toast("没有可处理的文件（需要 MP3/FLAC/WAV、PNG/JPG 或 LRC）",true);
+  }
+  async function walkEntry(entry,out){
+    if(!entry)return;
+    if(entry.isFile)await new Promise(r=>entry.file(f=>{out.push(f);r();},r));
+    else if(entry.isDirectory){
+      const reader=entry.createReader();
+      let batch; do{ batch=await new Promise(r=>reader.readEntries(r,r));
+        for(const e of batch||[])await walkEntry(e,out); }while(batch&&batch.length);
+    }
+  }
+  async function filesFromDrop(dt){
+    const out=[],entries=[];
+    for(const it of dt.items?Array.from(dt.items):[])
+      if(it.kind==="file"&&it.webkitGetAsEntry){const e=it.webkitGetAsEntry();if(e)entries.push(e);}
+    if(entries.length){for(const e of entries)await walkEntry(e,out);if(out.length)return out;}
+    return dt.files?Array.from(dt.files):[];
+  }
+  function pairImageFor(a){const k=pairKey(a.file.name);
+    return state.images.find(im=>!isDefaultCover(im.file.name)&&pairKey(im.file.name)===k)||null;}
+  function pairLyricFor(a){const k=pairKey(a.file.name);
+    return state.lyrics.find(l=>pairKey(l.file.name)===k)||null;}
+  function defaultCover(){return state.images.find(im=>isDefaultCover(im.file.name))||null;}
+  function coverSource(a){
+    const img=pairImageFor(a);
+    if(img)return{type:"external",label:"外置封面："+img.file.name,blob:img.file,img};
+    if(a.embedded)return{type:"embedded",label:"内嵌封面（"+a.ext.toUpperCase()+"）",blob:a.embedded};
+    const def=defaultCover();
+    if(def)return{type:"global",label:"全局 COVER.RAW",blob:def.file,img:def};
+    return{type:"none",label:"未配封面",blob:null};
+  }
+
+  /* ---------- 120x120 quantized preview ---------- */
+  async function makePreview(blob,fitMode){
+    const raw=await imageToRaw(blob,fitMode);
+    const c=document.createElement("canvas");c.width=COVER_W;c.height=COVER_H;
+    const g=c.getContext("2d"),img=g.createImageData(COVER_W,COVER_H);
+    for(let i=0,o=0;i<raw.length;i+=2,o+=4){
+      const v=raw[i]|(raw[i+1]<<8);
+      img.data[o]=((v&31)<<3)|((v&31)>>2);
+      img.data[o+1]=(((v>>5)&31)<<3)|(((v>>5)&31)>>2);
+      img.data[o+2]=(((v>>10)&31)<<3)|(((v>>10)&31)>>2);
+      img.data[o+3]=255;
+    }
+    g.putImageData(img,0,0);
+    return c.toDataURL("image/png");
+  }
+  function previewFor(key,blob){
+    if(!blob)return null;
+    const fit=$("#fitMode").value, ck=key+"|"+fit;
+    if(state.previews.has(ck))return state.previews.get(ck);
+    state.previews.set(ck,null);
+    makePreview(blob,fit).then(url=>{state.previews.set(ck,url);refreshQueue();}).catch(()=>{});
+    return null;
+  }
+
+  /* ---------- queue UI ---------- */
+  function refreshQueue(){
+    const def=defaultCover();
+    if(!state.audios.length&&!state.images.length&&!state.lyrics.length){
+      queueEl.innerHTML='<div class="empty"><span class="big">🎧</span><b>队列还是空的呢</b>拖入文件后，这里会显示歌曲、封面预览、歌词和配对结果。</div>';
+      queueMeta.textContent="0 首歌曲 · 0 张封面 · 0 份歌词";
+      convertBtn.disabled=true;return;
+    }
+    let html="";
+    for(const a of state.audios){
+      const src=coverSource(a), lrc=pairLyricFor(a);
+      const pv=previewFor("a"+a.id+src.type+(src.img?src.img.id:""),src.blob);
+      const icon=pv?`<img class="thumb" src="${pv}" alt="封面预览" title="120×120 量化预览">`:'<div class="kind">♪</div>';
+      const st=a.status==="ok"?'<span class="tag ok">已转码 ✓</span>'
+        :a.status==="error"?`<span class="tag bad" title="${escapeHtml(a.error)}">失败</span>`:"";
+      html+=`<div class="row">${icon}<div class="info">
+        <div class="name" title="${escapeHtml(a.file.name)}">${escapeHtml(a.file.name)}</div>
+        <div class="sub"><span class="tag">${a.ext.toUpperCase()}</span><span>${fmtBytes(a.file.size)}</span>
+        <span class="tag ${src.type==="none"?"warn":"src"}">${escapeHtml(src.label)}</span>
+        ${lrc?'<span class="tag ok">歌词 LRC ✓</span>':""}${st}</div></div>
+        <button class="del" title="移除" data-remove="${a.id}">×</button></div>`;
+    }
+    for(const im of state.images){
+      const isDef=isDefaultCover(im.file.name);
+      const pair=state.audios.find(a=>pairKey(a.file.name)===pairKey(im.file.name));
+      const note=isDef?"全局封面 → COVER.RAW":pair?`封面 → ${pair.file.name}`:"未配对，输出同名 RAW";
+      const pv=previewFor("i"+im.id,im.file);
+      html+=`<div class="row">${pv?`<img class="thumb" src="${pv}" alt="封面预览" title="120×120 量化预览">`:'<div class="kind">🖼</div>'}
+        <div class="info"><div class="name" title="${escapeHtml(im.file.name)}">${escapeHtml(im.file.name)}</div>
+        <div class="sub"><span class="tag">${im.ext.toUpperCase()}</span><span>${fmtBytes(im.file.size)}</span>
+        <span class="tag ${isDef||pair?"ok":"warn"}">${escapeHtml(note)}</span></div></div>
+        <button class="del" title="移除" data-remove="${im.id}">×</button></div>`;
+    }
+    for(const l of state.lyrics){
+      const pair=state.audios.find(a=>pairKey(a.file.name)===pairKey(l.file.name));
+      html+=`<div class="row"><div class="kind">✎</div><div class="info">
+        <div class="name" title="${escapeHtml(l.file.name)}">${escapeHtml(l.file.name)}</div>
+        <div class="sub"><span class="tag">LRC</span><span>${fmtBytes(l.file.size)}</span>
+        <span class="tag ${pair?"ok":"warn"}">${pair?"歌词 → "+escapeHtml(pair.file.name):"未配对，输出同名 LRC"}</span></div></div>
+        <button class="del" title="移除" data-remove="${l.id}">×</button></div>`;
+    }
+    queueEl.innerHTML=html;
+    const withCover=state.audios.filter(a=>coverSource(a).type!=="none").length;
+    const withLrc=state.audios.filter(a=>pairLyricFor(a)).length;
+    queueMeta.textContent=`${state.audios.length} 首歌曲 · ${state.images.length} 张封面 · ${state.lyrics.length} 份歌词 · ${withCover} 首有封面 · ${withLrc} 首有歌词`;
+    convertBtn.disabled=state.audios.length===0||state.running;
+  }
+  function removeItem(id){
+    for(const arr of [state.audios,state.images,state.lyrics]){
+      const i=arr.findIndex(x=>x.id===id);
+      if(i>=0){arr.splice(i,1);refreshQueue();return;}
+    }
+  }
+
+  /* ---------- ZIP (store, UTF-8, no external deps) ---------- */
+  const CRC_TABLE=(()=>{const t=new Uint32Array(256);
+    for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}
+    return t;})();
+  function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TABLE[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+  const u16=v=>new Uint8Array([v&255,(v>>>8)&255]);
+  const u32=v=>new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]);
+  const utf8=s=>new TextEncoder().encode(s);
+  class ZipWriter{
+    constructor(){this.entries=[];}
+    add(name,data){
+      const u8=data instanceof Uint8Array?data:data instanceof ArrayBuffer?new Uint8Array(data):utf8(String(data));
+      this.entries.push({name,data:u8,crc:crc32(u8)});
+    }
+    build(){
+      const d=new Date(),year=Math.max(1980,d.getFullYear());
+      const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+      const date=((year-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+      const parts=[],centrals=[];let offset=0;
+      for(const e of this.entries){
+        const nb=utf8(e.name),head=new Uint8Array(30+nb.length);let p=0;
+        for(const b of [u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(time),u16(date),
+          u32(e.crc),u32(e.data.length),u32(e.data.length),u16(nb.length),u16(0)]){head.set(b,p);p+=b.length;}
+        head.set(nb,p);parts.push(head,e.data);
+        centrals.push({nb,crc:e.crc,size:e.data.length,offset});
+        offset+=head.length+e.data.length;
+      }
+      let centralSize=0;
+      for(const c of centrals){
+        const head=new Uint8Array(46+c.nb.length);let p=0;
+        for(const b of [u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(time),u16(date),
+          u32(c.crc),u32(c.size),u32(c.size),u16(c.nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.offset)]){head.set(b,p);p+=b.length;}
+        head.set(c.nb,p);parts.push(head);centralSize+=head.length;
+      }
+      const eocd=new Uint8Array(22);let p=0;
+      for(const b of [u32(0x06054b50),u16(0),u16(0),u16(centrals.length),u16(centrals.length),
+        u32(centralSize),u32(offset),u16(0)]){eocd.set(b,p);p+=b.length;}
+      parts.push(eocd);
+      return new Blob(parts,{type:"application/zip"});
+    }
+  }
+
+  /* ---------- audio ---------- */
+  async function decodeAudioFile(file){
+    const raw=await file.arrayBuffer();
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)throw new Error("浏览器不支持 Web Audio");
+    const ctx=new AC();
+    try{return await ctx.decodeAudioData(raw.slice(0));}
+    finally{try{await ctx.close();}catch(_){}}
+  }
+  async function resampleMono(buffer){
+    if(!buffer||!buffer.length)throw new Error("音频为空");
+    const frames=Math.max(1,Math.ceil(buffer.duration*SAMPLE_RATE));
+    const off=new OfflineAudioContext(1,frames,SAMPLE_RATE);
+    const src=off.createBufferSource();src.buffer=buffer;src.connect(off.destination);src.start(0);
+    const rendered=await off.startRendering();
+    if(!rendered.length)throw new Error("重采样失败");
+    return rendered.getChannelData(0);
+  }
+  function encodeWav(samples,bitDepth,normalize,dither){
+    let peak=0;
+    for(let i=0;i<samples.length;i++){const v=Math.abs(samples[i]);if(v>peak)peak=v;}
+    let gain=1;
+    if(normalize&&peak>0.000001)gain=Math.min(8,0.891/peak);
+    const bytesPer=bitDepth===16?2:1,dataLen=samples.length*bytesPer;
+    const ab=new ArrayBuffer(44+dataLen),dv=new DataView(ab);
+    const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+    ws(0,"RIFF");dv.setUint32(4,36+dataLen,true);ws(8,"WAVE");
+    ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);
+    dv.setUint16(22,1,true);dv.setUint32(24,SAMPLE_RATE,true);
+    dv.setUint32(28,SAMPLE_RATE*bytesPer,true);dv.setUint16(32,bytesPer,true);
+    dv.setUint16(34,bitDepth,true);ws(36,"data");dv.setUint32(40,dataLen,true);
+    const out=new Uint8Array(ab);
+    for(let i=0;i<samples.length;i++){
+      let v=samples[i]*gain; if(v>1)v=1;else if(v<-1)v=-1;
+      const d=(dither&&bitDepth===8)?(Math.random()-Math.random()):0;
+      if(bitDepth===16){
+        let n=Math.round(v*32767); if(n>32767)n=32767;else if(n<-32768)n=-32768;
+        dv.setInt16(44+i*2,n,true);
+      }else{
+        let n=Math.round((v*0.5+0.5)*255+d); if(n>255)n=255;else if(n<0)n=0;
+        out[44+i]=n;
+      }
+    }
+    return out;
+  }
+
+  /* ---------- cover -> 120x120 BGR555 little-endian ---------- */
+  async function imageToRaw(blob,fitMode){
+    let bmp;
+    try{bmp=await createImageBitmap(blob);}
+    catch(_){
+      bmp=await new Promise((resolve,reject)=>{
+        const img=new Image(),url=URL.createObjectURL(blob);
+        img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+        img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("图片无法解码"));};
+        img.src=url;
+      });
+    }
+    const c=document.createElement("canvas");c.width=COVER_W;c.height=COVER_H;
+    const g=c.getContext("2d",{willReadFrequently:true});
+    g.fillStyle="#000";g.fillRect(0,0,COVER_W,COVER_H);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
+    const iw=bmp.width,ih=bmp.height;
+    const s=fitMode==="contain"?Math.min(COVER_W/iw,COVER_H/ih):Math.max(COVER_W/iw,COVER_H/ih);
+    const w=iw*s,h=ih*s;
+    g.drawImage(bmp,(COVER_W-w)/2,(COVER_H-h)/2,w,h);
+    if(bmp.close)bmp.close();
+    const data=g.getImageData(0,0,COVER_W,COVER_H).data;
+    const out=new Uint8Array(COVER_W*COVER_H*2);
+    for(let i=0,o=0;i<data.length;i+=4,o+=2){
+      const v=((data[i]>>3)|((data[i+1]>>3)<<5)|((data[i+2]>>3)<<10))&0xFFFF;
+      out[o]=v&255;out[o+1]=(v>>>8)&255;
+    }
+    return out;
+  }
+
+  /* ---------- run ---------- */
+  async function run(){
+    if(state.running)return;
+    if(!state.audios.length){toast("先加入至少一首歌曲哦",true);return;}
+    state.running=true;state.cancelled=false;
+    convertBtn.disabled=true;clearBtn.disabled=true;cancelBtn.hidden=false;
+    resultEl.classList.remove("show");state.lastBlob=null;
+    const bitDepth=parseInt($("#bitDepth").value,10),fitMode=$("#fitMode").value;
+    const normalize=$("#normalize").checked,dither=$("#dither").checked,rename83=$("#rename83").checked;
+    const zip=new ZipWriter(),produced=[],report=[],renames=[],titles=[];
+    const usedBase=new Set();           // shared so WAV/RAW/LRC stay in sync
+    if(rename83)usedBase.add("COVER");
+    const outBaseFor=(origBase,seed)=>{
+      const b=rename83?short83(origBase,usedBase,seed):uniqueName(origBase,usedBase);
+      if(b!==origBase)renames.push(`${origBase} -> ${b}`);
+      return b;
+    };
+    let failCount=0,okCount=0;
+    const totalFiles=state.audios.length;
+    try{
+      const def=defaultCover();let defaultRaw=null;
+      if(def){
+        try{
+          defaultRaw=await imageToRaw(def.file,fitMode);
+          zip.add("Music/COVER.RAW",defaultRaw);produced.push("Music/COVER.RAW");
+          report.push(`[全局封面] ${def.file.name} -> Music/COVER.RAW`);
+        }catch(e){failCount++;report.push(`[全局封面失败] ${def.file.name}: ${e.message||e}`);}
+      }
+      let idx=0;
+      for(const a of state.audios){
+        idx++;
+        if(state.cancelled){report.push(`[取消] 用户在第 ${idx} 首前取消，后面的没有处理`);break;}
+        const stage=(s,frac)=>{setStatus(`(${idx}/${totalFiles}) ${s} ${a.file.name}`);
+          setProgress(((idx-1)+frac)/Math.max(1,totalFiles));};
+        try{
+          stage("正在解码",0.1);
+          const buffer=await decodeAudioFile(a.file);
+          if(state.cancelled){report.push(`[取消] ${a.file.name} 解码后取消`);break;}
+          stage("正在重采样到 32768 Hz",0.45);
+          const samples=await resampleMono(buffer);
+          stage("正在编码 WAV",0.7);
+          const wav=encodeWav(samples,bitDepth,normalize,dither);
+          const outBase=outBaseFor(baseOf(a.file.name),idx);
+          zip.add(`Music/${outBase}.WAV`,wav);produced.push(`Music/${outBase}.WAV`);
+          /* v1.2 歌名映射：8.3 主名 TAB 原歌名，播放器 v0.6.24+ 显示中文名 */
+          const dispTitle=baseOf(a.file.name).replace(/[\t\r\n]+/g," ").trim().slice(0,60);
+          if(dispTitle && dispTitle!==outBase) titles.push(`${outBase}\t${dispTitle}`);
+          report.push(`[歌曲] ${a.file.name} -> Music/${outBase}.WAV (${(samples.length/SAMPLE_RATE).toFixed(2)} 秒, ${bitDepth}-bit)`);
+          const src=coverSource(a);
+          if(src.type==="external"||src.type==="embedded"){
+            stage("正在生成封面 RAW",0.85);
+            try{
+              const raw=await imageToRaw(src.blob,fitMode);
+              zip.add(`Music/${outBase}.RAW`,raw);produced.push(`Music/${outBase}.RAW`);
+              report.push(`[封面·${src.type==="embedded"?"内嵌":"外置"}] ${src.type==="embedded"?a.file.name+" 内嵌图":src.img.file.name} -> Music/${outBase}.RAW`);
+            }catch(e){failCount++;report.push(`[封面失败] ${a.file.name}: ${e.message||e}`);}
+          }else if(src.type==="global"){
+            report.push(`[封面] ${a.file.name} 使用 Music/COVER.RAW`);
+          }else report.push(`[封面] ${a.file.name} 没有封面`);
+          const lrc=pairLyricFor(a);
+          if(lrc){
+            const bytes=new Uint8Array(await lrc.file.arrayBuffer());
+            zip.add(`Music/${outBase}.LRC`,bytes);produced.push(`Music/${outBase}.LRC`);
+            report.push(`[歌词] ${lrc.file.name} -> Music/${outBase}.LRC (${bytes.length} 字节，原样透传)`);
+          }
+          a.status="ok";okCount++;
+        }catch(e){
+          a.status="error";a.error=e&&e.message?e.message:String(e);failCount++;
+          report.push(`[失败] ${a.file.name}: ${a.error}（已跳过，继续处理后面的）`);
+        }
+        refreshQueue();
+        setProgress(idx/Math.max(1,totalFiles));
+        await new Promise(r=>setTimeout(r,0));
+      }
+      if(!state.cancelled){
+        for(const im of state.images){
+          if(isDefaultCover(im.file.name))continue;
+          if(state.audios.some(a=>pairKey(a.file.name)===pairKey(im.file.name)))continue;
+          try{
+            const raw=await imageToRaw(im.file,fitMode);
+            const b=outBaseFor(baseOf(im.file.name),produced.length+1);
+            zip.add(`Music/${b}.RAW`,raw);produced.push(`Music/${b}.RAW`);
+            report.push(`[未配对封面] ${im.file.name} -> Music/${b}.RAW`);
+          }catch(e){failCount++;report.push(`[封面失败] ${im.file.name}: ${e.message||e}`);}
+        }
+        for(const l of state.lyrics){
+          if(state.audios.some(a=>pairKey(a.file.name)===pairKey(l.file.name)))continue;
+          const b=outBaseFor(baseOf(l.file.name),produced.length+1);
+          zip.add(`Music/${b}.LRC`,new Uint8Array(await l.file.arrayBuffer()));
+          produced.push(`Music/${b}.LRC`);
+          report.push(`[未配对歌词] ${l.file.name} -> Music/${b}.LRC`);
+        }
+      }
+    }finally{
+      state.running=false;cancelBtn.hidden=true;clearBtn.disabled=false;
+    }
+    if(titles.length){
+      const titlesTxt="# SuperFW Music 歌名映射 v1：主名<TAB>显示歌名（子文件夹用 文件夹/主名）\r\n"+titles.join("\r\n")+"\r\n";
+      zip.add("Music/TITLES.TXT",titlesTxt);produced.push("Music/TITLES.TXT");
+      report.push(`[歌名映射] Music/TITLES.TXT（${titles.length} 首，播放器显示中文原名）`);
+    }
+    const head=[`SuperFW Music 转码报告 v1.2`,
+      `输出规格：32768 Hz / Mono / ${bitDepth}-bit PCM；封面 120x120 BGR555 小端；歌词 LRC 原样透传`,
+      `8.3 自动改名：${rename83?"开":"关"}`,""];
+    if(renames.length){head.push("改名映射（原名 -> 输出主名）：");for(const r of renames)head.push("  "+r);head.push("");}
+    const tail=["",`歌曲成功：${okCount} / ${state.audios.length}`,`失败：${failCount}`,
+      state.cancelled?"状态：用户取消（ZIP 里是取消前已完成的部分）":"状态：全部处理完毕"];
+    zip.add("转换报告.txt",head.concat(report,tail).join("\r\n"));
+    const blob=zip.build();
+    state.lastBlob=blob;state.lastName="SuperFW-Music-转换结果.zip";
+    downloadBlob(blob,state.lastName);
+    resultEl.classList.add("show");
+    resultText.textContent=state.cancelled
+      ?`已取消，ZIP 里有取消前完成的 ${produced.length} 个播放器文件，附转换报告。`
+      :`已生成 ${produced.length} 个播放器文件${failCount?`，${failCount} 个失败（详见报告）`:"，全部成功 ♡"}。解压后把 Music 文件夹放到 SD 卡根目录就可以啦。`;
+    resultFiles.textContent=produced.join("\n")+"\n转换报告.txt";
+    setProgress(1);
+    setStatus(state.cancelled?"已取消":"完成啦 ♪ "+produced.length+" 个播放器文件 + 报告");
+    toast(state.cancelled?"已取消":"转换完成，ZIP 已下载 ♡");
+    refreshQueue();
+  }
+  function downloadBlob(blob,name){
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+
+  /* ---------- events ---------- */
+  drop.addEventListener("click",e=>{if(e.target.closest("button"))return;fileInput.click();});
+  $("#pick").addEventListener("click",e=>{e.stopPropagation();fileInput.click();});
+  $("#pickFolder").addEventListener("click",e=>{e.stopPropagation();folderInput.click();});
+  fileInput.addEventListener("change",()=>{addFiles(fileInput.files);fileInput.value="";});
+  folderInput.addEventListener("change",()=>{addFiles(folderInput.files);folderInput.value="";});
+  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();drop.classList.add("drag");}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();drop.classList.remove("drag");}));
+  drop.addEventListener("drop",async e=>{e.preventDefault();addFiles(await filesFromDrop(e.dataTransfer));});
+  window.addEventListener("dragover",e=>e.preventDefault());
+  window.addEventListener("drop",e=>e.preventDefault());
+  queueEl.addEventListener("click",e=>{
+    const b=e.target.closest("[data-remove]");
+    if(b)removeItem(parseInt(b.dataset.remove,10));
+  });
+  for(const id of SETTING_IDS)$("#"+id).addEventListener("change",()=>{
+    saveSettings();
+    if(id==="fitMode"){state.previews.clear();refreshQueue();}
+  });
+  convertBtn.addEventListener("click",run);
+  cancelBtn.addEventListener("click",()=>{state.cancelled=true;setStatus("正在取消…");});
+  clearBtn.addEventListener("click",()=>{
+    if(state.running)return;
+    state.audios=[];state.images=[];state.lyrics=[];state.previews.clear();state.lastBlob=null;
+    resultEl.classList.remove("show");setProgress(0);setStatus("等待添加文件 ♪");refreshQueue();
+  });
+  $("#downloadAgain").addEventListener("click",()=>{if(state.lastBlob)downloadBlob(state.lastBlob,state.lastName);});
+  loadSettings();
+  refreshQueue();
+})();
+</script>
+</body>
+</html>
